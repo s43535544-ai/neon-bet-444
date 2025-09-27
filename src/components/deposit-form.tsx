@@ -40,7 +40,7 @@ const depositSchema = z.object({
 type DepositFormValues = z.infer<typeof depositSchema>;
 
 const UPI_ID = '6388392917@ybl';
-const PAYEE_NAME = 'Virtual Bet Lounge';
+const PAYEE_NAME = 'neon bet 44';
 
 export function DepositForm() {
   const { user } = useAuth();
@@ -58,7 +58,7 @@ export function DepositForm() {
   });
 
   const onSubmit = (data: DepositFormValues) => {
-    const upiUrl = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${data.amount}&cu=INR&tn=Deposit for Virtual Bet Lounge`;
+    const upiUrl = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${data.amount}&cu=INR&tn=Deposit for neon bet 44`;
     setDepositAmount(data.amount);
     
     // Open the UPI link in a new tab

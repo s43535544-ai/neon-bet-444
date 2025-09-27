@@ -5,7 +5,7 @@ import { WalletProvider } from '@/contexts/wallet-context';
 import { AuthProvider } from '@/contexts/auth-context';
 
 export const metadata: Metadata = {
-  title: 'Virtual Bet Lounge',
+  title: 'neon bet 44',
   description: 'A virtual betting-style experience with virtual coins.',
 };
 
