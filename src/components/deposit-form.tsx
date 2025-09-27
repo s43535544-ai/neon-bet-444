@@ -16,6 +16,8 @@ import { Input } from '@/components/ui/input';
 import { useWallet } from '@/contexts/wallet-context';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Copy } from 'lucide-react';
+import { useState } from 'react';
 
 const depositSchema = z.object({
   amount: z.coerce
@@ -26,9 +28,12 @@ const depositSchema = z.object({
 
 type DepositFormValues = z.infer<typeof depositSchema>;
 
+const UPI_ID = '6388392917@ybl';
+
 export function DepositForm() {
   const { addTransaction } = useWallet();
   const { toast } = useToast();
+  const [copied, setCopied] = useState(false);
 
   const form = useForm<DepositFormValues>({
     resolver: zodResolver(depositSchema),
@@ -58,23 +63,41 @@ export function DepositForm() {
     }
   }
 
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(UPI_ID).then(() => {
+      setCopied(true);
+      toast({ title: 'UPI ID Copied!' });
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
   return (
     <Card className="border-none shadow-none">
-      <CardHeader className="p-0 mb-4">
+      <CardHeader className="p-0 mb-6">
         <CardTitle className='text-2xl font-bold text-center font-headline'>Add Funds</CardTitle>
         <CardDescription className='text-center'>
-            Add virtual coins to your balance.
+            Send money to the UPI ID below and enter the amount to add virtual coins to your balance.
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent className="p-0 space-y-4">
+        <div className="rounded-lg bg-secondary p-4 flex items-center justify-between gap-4">
+          <div className='flex flex-col'>
+            <span className='text-sm text-muted-foreground'>Pay to this UPI ID:</span>
+            <span className="text-lg font-mono text-primary">{UPI_ID}</span>
+          </div>
+          <Button variant="ghost" size="icon" onClick={copyToClipboard}>
+            <Copy className="h-5 w-5" />
+          </Button>
+        </div>
+
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
             <FormField
               control={form.control}
               name="amount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Amount</FormLabel>
+                  <FormLabel>Amount you deposited</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="Enter amount" {...field} />
                   </FormControl>
@@ -83,7 +106,7 @@ export function DepositForm() {
               )}
             />
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? 'Depositing...' : 'Deposit'}
+              {form.formState.isSubmitting ? 'Confirming Deposit...' : 'Confirm Deposit'}
             </Button>
           </form>
         </Form>
