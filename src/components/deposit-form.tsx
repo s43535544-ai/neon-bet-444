@@ -50,8 +50,8 @@ export function DepositForm() {
         amount: data.amount,
       });
       toast({
-        title: 'Deposit Successful',
-        description: `You've added ${data.amount.toLocaleString()} coins to your wallet.`,
+        title: 'Deposit Confirmed',
+        description: `We've received your confirmation. ${data.amount.toLocaleString()} coins have been added to your wallet.`,
       });
       form.reset();
     } catch (error) {
@@ -106,7 +106,7 @@ export function DepositForm() {
               )}
             />
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? 'Confirming Deposit...' : 'Confirm Deposit'}
+              {form.formState.isSubmitting ? 'Confirming...' : 'I have paid'}
             </Button>
           </form>
         </Form>
