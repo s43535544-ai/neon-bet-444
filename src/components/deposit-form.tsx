@@ -13,12 +13,10 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { useWallet } from '@/contexts/wallet-context';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Copy, IndianRupee } from 'lucide-react';
 import { useState } from 'react';
-import Link from 'next/link';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +27,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { sendDepositConfirmationEmail } from '@/ai/flows/send-deposit-confirmation-email';
+import { useAuth } from '@/contexts/auth-context';
 
 const depositSchema = z.object({
   amount: z.coerce
@@ -43,7 +43,7 @@ const UPI_ID = '6388392917@ybl';
 const PAYEE_NAME = 'Virtual Bet Lounge';
 
 export function DepositForm() {
-  const { addTransaction } = useWallet();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -68,16 +68,25 @@ export function DepositForm() {
     setShowConfirmation(true);
   };
   
-  const handlePaymentConfirmation = () => {
+  const handlePaymentConfirmation = async () => {
+    if (!user) {
+        toast({
+            title: 'Error',
+            description: 'You must be logged in to make a deposit.',
+            variant: 'destructive',
+        });
+        return;
+    }
     try {
-      addTransaction({
-        game: 'Deposit',
-        type: 'Deposit',
+      await sendDepositConfirmationEmail({
+        userId: user.id,
+        username: user.username,
         amount: depositAmount,
       });
+
       toast({
-        title: 'Deposit Confirmed',
-        description: `${depositAmount.toLocaleString()} coins have been added to your wallet.`,
+        title: 'Deposit Pending',
+        description: 'Your deposit is being reviewed and will be credited to your account shortly.',
       });
       form.reset();
     } catch (error) {
@@ -151,7 +160,7 @@ export function DepositForm() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Your Deposit</AlertDialogTitle>
             <AlertDialogDescription>
-              Have you completed the payment of {depositAmount.toLocaleString()} coins via your UPI app? Please confirm to add the funds to your wallet.
+              Have you completed the payment of {depositAmount.toLocaleString()} coins via your UPI app? Please confirm to submit your deposit for review.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
