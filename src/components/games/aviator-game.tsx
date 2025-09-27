@@ -4,80 +4,121 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { PlaneTakeoff, Sparkles } from 'lucide-react';
+import { PlaneTakeoff } from 'lucide-react';
 import { useWallet } from '@/contexts/wallet-context';
 import { LuckyTipDialog } from '../lucky-tip-dialog';
 import { cn } from '@/lib/utils';
+import { Progress } from '@/components/ui/progress';
 
-type GameState = 'idle' | 'betting' | 'playing' | 'cashed_out' | 'crashed';
+type GamePhase = 'BETTING' | 'PLAYING' | 'CRASHED';
 
 export function AviatorGame() {
   const { balance, addTransaction } = useWallet();
-  const [gameState, setGameState] = useState<GameState>('idle');
   const [bet, setBet] = useState(100);
   const [multiplier, setMultiplier] = useState(1.0);
-  const [crashPoint, setCrashPoint] = useState(1.0);
   
-  const gameInterval = useRef<NodeJS.Timeout | null>(null);
+  // Game state
+  const [gamePhase, setGamePhase] = useState<GamePhase>('BETTING');
+  const [timeToNextRound, setTimeToNextRound] = useState(5);
 
-  const startRound = () => {
-    if (balance < bet) {
-      // Not enough balance, maybe show a toast
+  // Player state
+  const [hasPlacedBet, setHasPlacedBet] = useState(false);
+  const [canCashOut, setCanCashOut] = useState(false);
+
+  const gameInterval = useRef<NodeJS.Timeout | null>(null);
+  const roundTimerInterval = useRef<NodeJS.Timeout | null>(null);
+  const crashPoint = useRef(1.0);
+
+  const startNewRound = useCallback(() => {
+    setGamePhase('BETTING');
+    setHasPlacedBet(false);
+    setCanCashOut(false);
+    setMultiplier(1.0);
+    setTimeToNextRound(5);
+
+    roundTimerInterval.current = setInterval(() => {
+      setTimeToNextRound((prev) => {
+        if (prev <= 1) {
+          clearInterval(roundTimerInterval.current!);
+          startGame();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }, []);
+
+  const startGame = useCallback(() => {
+    setGamePhase('PLAYING');
+    if (hasPlacedBet) {
+      setCanCashOut(true);
+      // Deduct bet amount only when the game starts and a bet was placed
+      addTransaction({ game: 'Aviator', type: 'Loss', amount: bet });
+    }
+    crashPoint.current = Math.random() * 10 + 1.2; // Crash between 1.2x and 11.2x
+    
+    gameInterval.current = setInterval(() => {
+      setMultiplier((prevMultiplier) => {
+        const increment = 0.01 + (prevMultiplier / 500); // Exponential growth
+        const newMultiplier = prevMultiplier + increment;
+
+        if (newMultiplier >= crashPoint.current) {
+          clearInterval(gameInterval.current!);
+          setGamePhase('CRASHED');
+          setCanCashOut(false);
+          // Wait 3 seconds then start a new round
+          setTimeout(startNewRound, 3000);
+          return crashPoint.current;
+        }
+        return newMultiplier;
+      });
+    }, 50);
+  }, [hasPlacedBet, bet, addTransaction, startNewRound]);
+
+
+  const placeBet = () => {
+    if (gamePhase !== 'BETTING' || hasPlacedBet || balance < bet) {
       return;
     }
-    setGameState('betting');
-    setTimeout(() => {
-      setGameState('playing');
-      setMultiplier(1.0);
-      const randomCrashPoint = Math.random() * 10 + 1.2; // Crash between 1.2x and 11.2x
-      setCrashPoint(randomCrashPoint);
-    }, 2000); // 2-second betting window
+    setHasPlacedBet(true);
+  };
+
+  const cancelBet = () => {
+    if (gamePhase === 'BETTING' && hasPlacedBet) {
+      setHasPlacedBet(false);
+    }
   };
 
   const cashOut = useCallback(() => {
-    if (gameState !== 'playing') return;
+    if (!canCashOut) return;
+    
+    // Add winnings back. The initial bet was already deducted.
     addTransaction({
       game: 'Aviator',
       type: 'Win',
       amount: bet * multiplier,
     });
-    setGameState('cashed_out');
-    if (gameInterval.current) {
-      clearInterval(gameInterval.current);
-    }
-  }, [gameState, bet, multiplier, addTransaction]);
-
+    setCanCashOut(false);
+  }, [bet, multiplier, addTransaction, canCashOut]);
+  
+  // Start the first round on mount
   useEffect(() => {
-    if (gameState === 'playing') {
-      gameInterval.current = setInterval(() => {
-        setMultiplier((prev) => {
-          const newMultiplier = prev + 0.01 + prev * 0.01; // Accelerating multiplier
-          if (newMultiplier >= crashPoint) {
-            setGameState('crashed');
-            addTransaction({ game: 'Aviator', type: 'Loss', amount: bet });
-            clearInterval(gameInterval.current!);
-            return crashPoint;
-          }
-          return newMultiplier;
-        });
-      }, 50);
-    }
-    
+    startNewRound();
     return () => {
-      if (gameInterval.current) {
-        clearInterval(gameInterval.current);
-      }
+      if (gameInterval.current) clearInterval(gameInterval.current);
+      if (roundTimerInterval.current) clearInterval(roundTimerInterval.current);
     };
-  }, [gameState, crashPoint, bet, addTransaction]);
+  }, [startNewRound]);
 
+  // Handle keyboard controls
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.code === 'Space') {
         event.preventDefault();
-        if (gameState === 'playing') {
+        if (canCashOut) {
           cashOut();
-        } else if (gameState === 'idle' || gameState === 'crashed' || gameState === 'cashed_out') {
-          startRound();
+        } else if (gamePhase === 'BETTING') {
+          placeBet();
         }
       }
     };
@@ -86,14 +127,57 @@ export function AviatorGame() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [gameState, cashOut, startRound]);
+  }, [gamePhase, canCashOut, cashOut, placeBet]);
 
-  const resetGame = () => {
-    setGameState('idle');
-    setMultiplier(1.0);
+  const getButtonState = () => {
+    if (gamePhase === 'BETTING') {
+      if (hasPlacedBet) {
+        return {
+          text: 'Cancel Bet',
+          onClick: cancelBet,
+          disabled: false,
+          variant: 'destructive',
+        };
+      }
+      return {
+        text: 'Place Bet',
+        onClick: placeBet,
+        disabled: hasPlacedBet || balance < bet,
+        variant: 'default',
+      };
+    }
+
+    if (canCashOut) {
+      return {
+        text: `Cash Out ${(bet * multiplier).toFixed(0)}`,
+        onClick: cashOut,
+        disabled: false,
+        variant: 'accent',
+      };
+    }
+    
+    return {
+      text: 'Waiting for next round...',
+      onClick: () => {},
+      disabled: true,
+      variant: 'secondary',
+    };
   };
-  
-  const isBettingPhase = gameState === 'idle' || gameState === 'crashed' || gameState === 'cashed_out';
+
+  const buttonState = getButtonState();
+
+  const getDisplayState = () => {
+      if(gamePhase === 'CRASHED') {
+          return { color: 'text-destructive', text: `Crashed @ ${multiplier.toFixed(2)}x` };
+      }
+      if (canCashOut && !hasPlacedBet) {
+          return { color: 'text-green-500', text: `You Won ${(bet * multiplier).toFixed(0)}!` };
+      }
+      return { color: 'text-primary/50', text: `${multiplier.toFixed(2)}x` };
+  }
+
+  const displayState = getDisplayState();
+
 
   return (
     <Card className="w-full overflow-hidden">
@@ -102,38 +186,30 @@ export function AviatorGame() {
       </CardHeader>
       <CardContent>
         <div className="relative mb-4 h-64 w-full rounded-lg bg-secondary/50 overflow-hidden">
-          <div className="absolute inset-0 flex items-center justify-center">
-            <h2 
-              className={cn("text-5xl md:text-7xl font-bold transition-colors",
-                gameState === 'playing' && 'text-primary/50',
-                gameState === 'cashed_out' && 'text-green-500',
-                gameState === 'crashed' && 'text-destructive',
-              )}
-            >
-              {multiplier.toFixed(2)}x
-            </h2>
-          </div>
-          {gameState === 'playing' && (
-             <PlaneTakeoff
-              className="absolute h-8 w-8 text-primary transition-all duration-1000 ease-out"
-              style={{
-                bottom: `${Math.min(90, (multiplier / 10) * 100)}%`,
-                left: `${Math.min(90, (multiplier / 10) * 100)}%`,
-              }}
-            />
-          )}
-          {gameState === 'crashed' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
-              <p className="text-3xl font-bold text-destructive">Flew Away!</p>
-              <Button onClick={resetGame} className="mt-4">Play Again</Button>
+            {gamePhase === 'BETTING' && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
+                    <p className='text-lg font-medium'>Next round starting in...</p>
+                    <p className='text-5xl font-bold'>{timeToNextRound}</p>
+                    <Progress value={(5 - timeToNextRound) / 5 * 100} className="w-1/2 mt-4" />
+                </div>
+            )}
+
+            <div className="absolute inset-0 flex items-center justify-center">
+                <h2 className={cn("text-5xl md:text-7xl font-bold transition-colors", displayState.color)}>
+                  {displayState.text}
+                </h2>
             </div>
-          )}
-          {gameState === 'cashed_out' && (
-             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50">
-              <p className="text-3xl font-bold text-green-500">You Won {(bet * multiplier).toFixed(0)}!</p>
-              <Button onClick={resetGame} className="mt-4">Play Again</Button>
-            </div>
-          )}
+
+            {gamePhase === 'PLAYING' && (
+                <PlaneTakeoff
+                className="absolute h-8 w-8 text-primary transition-all duration-100 ease-in-out"
+                style={{
+                    bottom: `${Math.min(90, (multiplier / 10) * 100)}%`,
+                    left: `${Math.min(90, (multiplier / 10) * 100)}%`,
+                    transform: `rotate(${Math.min(20, multiplier * 2 - 2)}deg)`,
+                }}
+                />
+            )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -142,29 +218,20 @@ export function AviatorGame() {
               type="number"
               value={bet}
               onChange={(e) => setBet(Math.max(1, parseInt(e.target.value) || 1))}
-              disabled={!isBettingPhase}
+              disabled={gamePhase !== 'BETTING' || hasPlacedBet}
               className="text-lg"
             />
             <LuckyTipDialog currentMultiplier={multiplier} />
           </div>
 
-          {isBettingPhase ? (
-            <Button
-              onClick={startRound}
-              disabled={balance < bet || gameState === 'betting'}
-              className="w-full text-lg py-6"
-            >
-              {gameState === 'betting' ? 'Starting...' : 'Place Bet'}
-            </Button>
-          ) : (
-            <Button
-              onClick={cashOut}
-              disabled={gameState !== 'playing'}
-              className="w-full text-lg py-6 bg-accent hover:bg-accent/90"
-            >
-              Cash Out
-            </Button>
-          )}
+          <Button
+            onClick={buttonState.onClick}
+            disabled={buttonState.disabled}
+            className={cn("w-full text-lg py-6", buttonState.variant === 'accent' && 'bg-accent hover:bg-accent/90')}
+            variant={buttonState.variant as "default" | "destructive" | "secondary"}
+          >
+            {buttonState.text}
+          </Button>
         </div>
       </CardContent>
     </Card>
