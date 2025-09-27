@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Rocket, Gamepad2, User } from 'lucide-react';
+import { Rocket, Gamepad2, Wallet, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/dashboard/aviator', icon: Rocket, label: 'Aviator' },
   { href: '/dashboard/mines', icon: Gamepad2, label: 'Mines' },
-  { href: '/dashboard/activity', icon: User, label: 'Activity' },
+  { href: '/dashboard/wallet', icon: Wallet, label: 'Wallet' },
 ];
 
 export function BottomNavBar() {
@@ -22,7 +22,7 @@ export function BottomNavBar() {
             href={item.href}
             className={cn(
               'inline-flex flex-col items-center justify-center px-5 hover:bg-muted/50 group',
-              pathname === item.href
+              pathname.startsWith(item.href)
                 ? 'text-primary'
                 : 'text-muted-foreground'
             )}
