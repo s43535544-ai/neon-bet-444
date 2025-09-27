@@ -1,6 +1,6 @@
 export type Transaction = {
   id: string;
-  game: 'Aviator' | 'Mines' | 'Bonus';
+  game: 'Aviator' | 'Mines' | 'Bonus' | 'Deposit';
   type: 'Win' | 'Loss' | 'Deposit';
   amount: number;
   timestamp: Date;
