@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { User } from '@/lib/types';
+import type { Transaction, User } from '@/lib/types';
 
 const USERS_STORAGE_KEY = 'vbl_users';
 const CURRENT_USER_ID_KEY = 'vbl_current_user_id';
@@ -71,12 +71,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // This is simplified for prototype purposes.
       const password_part = userData.password.substring(0, Math.floor(userData.password.length / 2));
 
+      const bonusTransaction: Transaction = {
+        id: crypto.randomUUID(),
+        game: 'Bonus',
+        type: 'Deposit',
+        amount: 500,
+        timestamp: new Date(),
+      };
+
       const newUser: User = {
         id: crypto.randomUUID(),
         username: userData.username,
         email: userData.email,
-        balance: 0,
-        transactions: [],
+        balance: 500,
+        transactions: [bonusTransaction],
       };
       
       const updatedUsers = {
