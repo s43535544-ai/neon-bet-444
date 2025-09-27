@@ -1,0 +1,17 @@
+export type Transaction = {
+  id: string;
+  game: 'Aviator' | 'Mines' | 'Bonus';
+  type: 'Win' | 'Loss' | 'Deposit';
+  amount: number;
+  timestamp: Date;
+};
+
+export type LeaderboardEntry = {
+  id: number;
+  rank: number;
+  username: string;
+  avatar: string;
+  winnings: number;
+};
+
+export type RiskLevel = 'low' | 'medium' | 'high';
