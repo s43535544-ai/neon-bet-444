@@ -4,7 +4,7 @@ import React from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { leaderboardData } from '@/lib/mock-data';
-import { Crown, Coins } from 'lucide-react';
+import { Crown, IndianRupee } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function Leaderboard() {
@@ -47,7 +47,7 @@ export function Leaderboard() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end gap-2 text-primary">
-                    <Coins className="h-4 w-4" />
+                    <IndianRupee className="h-4 w-4" />
                     <span className="font-semibold">{entry.winnings.toLocaleString()}</span>
                   </div>
                 </TableCell>

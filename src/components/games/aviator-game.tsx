@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { PlaneTakeoff } from 'lucide-react';
+import { PlaneTakeoff, IndianRupee } from 'lucide-react';
 import { useWallet } from '@/contexts/wallet-context';
 import { LuckyTipDialog } from '../lucky-tip-dialog';
 import { cn } from '@/lib/utils';
@@ -153,7 +153,7 @@ export function AviatorGame() {
 
     if (canCashOut) {
       return {
-        text: `Cash Out ${(bet * multiplier).toFixed(0)}`,
+        text: `Cash Out ₹${(bet * multiplier).toFixed(0)}`,
         onClick: cashOut,
         disabled: false,
         variant: 'accent',
@@ -175,7 +175,7 @@ export function AviatorGame() {
           return { color: 'text-destructive', text: `Crashed @ ${multiplier.toFixed(2)}x` };
       }
       if (canCashOut && !hasPlacedBet) {
-          return { color: 'text-green-500', text: `You Won ${(bet * multiplier).toFixed(0)}!` };
+          return { color: 'text-green-500', text: `You Won ₹${(bet * multiplier).toFixed(0)}!` };
       }
       return { color: 'text-primary/50', text: `${multiplier.toFixed(2)}x` };
   }
@@ -218,13 +218,16 @@ export function AviatorGame() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex gap-2">
-            <Input
-              type="number"
-              value={bet}
-              onChange={(e) => setBet(Math.max(1, parseInt(e.target.value) || 1))}
-              disabled={gamePhase !== 'BETTING' || hasPlacedBet}
-              className="text-lg"
-            />
+            <div className="relative w-full">
+              <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="number"
+                value={bet}
+                onChange={(e) => setBet(Math.max(1, parseInt(e.target.value) || 1))}
+                disabled={gamePhase !== 'BETTING' || hasPlacedBet}
+                className="pl-8 text-lg"
+              />
+            </div>
             <LuckyTipDialog currentMultiplier={multiplier} />
           </div>
 

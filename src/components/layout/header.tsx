@@ -4,7 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Coins, Gift, LogOut, Rocket } from 'lucide-react';
+import { Coins, Gift, LogOut, Rocket, IndianRupee } from 'lucide-react';
 import { useWallet } from '@/contexts/wallet-context';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
@@ -44,7 +44,7 @@ export function Header() {
       </div>
       <div className="ml-auto flex items-center gap-4">
         <div className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-medium">
-          <Coins className="h-4 w-4 text-primary" />
+          <IndianRupee className="h-4 w-4 text-primary" />
           <span>{Math.floor(balance).toLocaleString()}</span>
         </div>
         <Button size="sm" variant="outline" asChild>

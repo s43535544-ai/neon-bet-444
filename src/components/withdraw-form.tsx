@@ -22,7 +22,7 @@ import { useMemo } from 'react';
 const withdrawSchema = z.object({
   amount: z.coerce
     .number()
-    .min(1000, 'Minimum withdrawal amount is 1,000.'),
+    .min(1000, 'Minimum withdrawal amount is ₹1,000.'),
   upiId: z.string().min(3, 'Please enter a valid UPI ID.'),
 });
 
@@ -67,7 +67,7 @@ export function WithdrawForm() {
       });
       toast({
         title: 'Withdrawal Successful',
-        description: `${data.amount.toLocaleString()} coins will be sent to ${data.upiId} within 24 hours.`,
+        description: `₹${data.amount.toLocaleString()} will be sent to ${data.upiId} within 24 hours.`,
       });
       form.reset();
     } catch (error) {

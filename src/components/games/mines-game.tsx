@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Bomb, Diamond } from 'lucide-react';
+import { Bomb, Diamond, IndianRupee } from 'lucide-react';
 import { useWallet } from '@/contexts/wallet-context';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
@@ -93,13 +93,17 @@ export function MinesGame() {
         <div className="md:col-span-1 flex flex-col gap-4">
           <div>
             <Label htmlFor="bet-amount">Bet Amount</Label>
-            <Input
-              id="bet-amount"
-              type="number"
-              value={bet}
-              onChange={(e) => setBet(Math.max(1, parseInt(e.target.value) || 1))}
-              disabled={gameState === 'playing'}
-            />
+            <div className="relative">
+              <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="bet-amount"
+                type="number"
+                value={bet}
+                onChange={(e) => setBet(Math.max(1, parseInt(e.target.value) || 1))}
+                disabled={gameState === 'playing'}
+                className="pl-8"
+              />
+            </div>
           </div>
           <div>
             <Label htmlFor="mines-count">Mines ({mines})</Label>
@@ -119,7 +123,7 @@ export function MinesGame() {
             </Button>
           ) : (
             <Button onClick={cashOut} disabled={safeTilesFound === 0} className="w-full py-6 text-lg bg-accent hover:bg-accent/90">
-              Cash Out ({currentWinnings.toFixed(2)} coins)
+              Cash Out (₹{currentWinnings.toFixed(2)})
             </Button>
           )}
           {gameState === 'playing' && (

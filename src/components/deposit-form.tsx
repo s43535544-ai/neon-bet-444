@@ -33,8 +33,8 @@ import { useAuth } from '@/contexts/auth-context';
 const depositSchema = z.object({
   amount: z.coerce
     .number()
-    .min(100, 'Minimum deposit amount is 100.')
-    .max(100000, 'You cannot deposit more than 100,000 at a time.'),
+    .min(100, 'Minimum deposit amount is ₹100.')
+    .max(100000, 'You cannot deposit more than ₹100,000 at a time.'),
 });
 
 type DepositFormValues = z.infer<typeof depositSchema>;
@@ -160,7 +160,7 @@ export function DepositForm() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Your Deposit</AlertDialogTitle>
             <AlertDialogDescription>
-              Have you completed the payment of {depositAmount.toLocaleString()} coins via your UPI app? Please confirm to submit your deposit for review.
+              Have you completed the payment of ₹{depositAmount.toLocaleString()} via your UPI app? Please confirm to submit your deposit for review.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

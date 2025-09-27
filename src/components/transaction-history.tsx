@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
-import { ArrowDown, ArrowUp, Gift } from 'lucide-react';
+import { ArrowDown, ArrowUp, Gift, IndianRupee } from 'lucide-react';
 
 export function TransactionHistory() {
   const { transactions } = useWallet();
@@ -42,7 +42,10 @@ export function TransactionHistory() {
                     </Badge>
                   </TableCell>
                   <TableCell className={tx.type === 'Win' || tx.type === 'Deposit' ? 'text-green-400' : 'text-red-400'}>
-                    {tx.amount.toLocaleString()}
+                    <div className='flex items-center gap-1'>
+                      <IndianRupee className='h-4 w-4' />
+                      <span>{tx.amount.toLocaleString()}</span>
+                    </div>
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground">
                     {formatDistanceToNow(tx.timestamp, { addSuffix: true })}
