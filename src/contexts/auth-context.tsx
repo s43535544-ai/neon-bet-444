@@ -75,7 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         id: crypto.randomUUID(),
         username: userData.username,
         email: userData.email,
-        balance: 5000,
+        balance: 0,
         transactions: [],
       };
       
