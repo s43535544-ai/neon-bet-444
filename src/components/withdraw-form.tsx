@@ -32,8 +32,8 @@ export function WithdrawForm() {
   const { balance, addTransaction, transactions } = useWallet();
   const { toast } = useToast();
 
-  const hasSufficientDeposit = useMemo(() => {
-    return transactions.some(tx => tx.type === 'Deposit' && tx.amount >= 100);
+  const hasMadeDeposit = useMemo(() => {
+    return transactions.some(tx => tx.type === 'Deposit' && tx.game !== 'Bonus');
   }, [transactions]);
 
   const form = useForm<WithdrawFormValues>({
@@ -50,10 +50,10 @@ export function WithdrawForm() {
       return;
     }
 
-    if (!hasSufficientDeposit) {
+    if (!hasMadeDeposit) {
         toast({
             title: 'Withdrawal Locked',
-            description: 'You must deposit at least 100 coins before you can withdraw.',
+            description: 'You must make a deposit before you can withdraw.',
             variant: 'destructive',
         });
         return;
@@ -88,9 +88,9 @@ export function WithdrawForm() {
         </CardDescription>
       </CardHeader>
       <CardContent className="p-0 space-y-4">
-        {!hasSufficientDeposit && (
+        {!hasMadeDeposit && (
             <div className="rounded-lg bg-destructive/20 p-4 text-center text-sm text-destructive-foreground">
-                You must make a deposit of at least 100 coins to unlock withdrawals.
+                You must make a deposit to unlock withdrawals.
             </div>
         )}
         <Form {...form}>
@@ -124,7 +124,7 @@ export function WithdrawForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting || !hasSufficientDeposit}>
+            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting || !hasMadeDeposit}>
               {form.formState.isSubmitting ? 'Processing...' : 'Withdraw Funds'}
             </Button>
           </form>
