@@ -11,7 +11,7 @@ import { TransactionHistory } from '@/components/transaction-history';
 export default function ActivityPage() {
   return (
     <Card>
-      <CardContent className="p-4">
+      <CardContent className="p-6 pt-6">
         <Tabs defaultValue="leaderboard">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
