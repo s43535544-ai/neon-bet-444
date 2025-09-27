@@ -12,6 +12,8 @@ import { Progress } from '@/components/ui/progress';
 
 type GamePhase = 'BETTING' | 'PLAYING' | 'CRASHED';
 
+const NEXT_ROUND_TIMER = 7;
+
 export function AviatorGame() {
   const { balance, addTransaction } = useWallet();
   const [bet, setBet] = useState(100);
@@ -19,7 +21,7 @@ export function AviatorGame() {
   
   // Game state
   const [gamePhase, setGamePhase] = useState<GamePhase>('BETTING');
-  const [timeToNextRound, setTimeToNextRound] = useState(5);
+  const [timeToNextRound, setTimeToNextRound] = useState(NEXT_ROUND_TIMER);
 
   // Player state
   const [hasPlacedBet, setHasPlacedBet] = useState(false);
@@ -34,7 +36,7 @@ export function AviatorGame() {
     setHasPlacedBet(false);
     setCanCashOut(false);
     setMultiplier(1.0);
-    setTimeToNextRound(5);
+    setTimeToNextRound(NEXT_ROUND_TIMER);
 
     roundTimerInterval.current = setInterval(() => {
       setTimeToNextRound((prev) => {
@@ -194,7 +196,7 @@ export function AviatorGame() {
                 <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
                     <p className='text-lg font-medium'>Next round starting in...</p>
                     <p className='text-5xl font-bold'>{timeToNextRound}</p>
-                    <Progress value={(5 - timeToNextRound) / 5 * 100} className="w-1/2 mt-4" />
+                    <Progress value={(NEXT_ROUND_TIMER - timeToNextRound) / NEXT_ROUND_TIMER * 100} className="w-1/2 mt-4" />
                 </div>
             )}
 
@@ -244,3 +246,5 @@ export function AviatorGame() {
     </Card>
   );
 }
+
+    
