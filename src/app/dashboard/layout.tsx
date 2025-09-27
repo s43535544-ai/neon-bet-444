@@ -3,8 +3,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect, ReactNode } from 'react';
 import { Header } from '@/components/layout/header';
-import { SidebarNav } from '@/components/layout/sidebar-nav';
-import { SidebarProvider } from '@/components/ui/sidebar';
+import { BottomNavBar } from '@/components/layout/bottom-nav-bar';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -25,16 +24,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <SidebarProvider>
-      <div className="flex min-h-screen w-full flex-col">
-        <Header />
-        <div className="flex flex-1">
-          <SidebarNav />
-          <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-            {children}
-          </main>
-        </div>
-      </div>
-    </SidebarProvider>
+    <div className="flex min-h-screen w-full flex-col">
+      <Header />
+      <main className="flex-1 overflow-y-auto p-4 md:p-8 mb-16">
+        {children}
+      </main>
+      <BottomNavBar />
+    </div>
   );
 }

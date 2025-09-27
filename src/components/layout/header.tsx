@@ -18,7 +18,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useRouter } from 'next/navigation';
-import { SidebarTrigger } from '../ui/sidebar';
 
 export function Header() {
   const { balance, claimDailyBonus, isBonusAvailable } = useWallet();
@@ -56,7 +55,6 @@ export function Header() {
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
       <div className="flex items-center gap-2 font-semibold">
-        <SidebarTrigger />
         <Rocket className="h-6 w-6 text-primary" />
         <span className="font-headline text-lg">Virtual Bet Lounge</span>
       </div>
