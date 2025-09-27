@@ -29,25 +29,6 @@ export function AviatorGame() {
   const roundTimerInterval = useRef<NodeJS.Timeout | null>(null);
   const crashPoint = useRef(1.0);
 
-  const startNewRound = useCallback(() => {
-    setGamePhase('BETTING');
-    setHasPlacedBet(false);
-    setCanCashOut(false);
-    setMultiplier(1.0);
-    setTimeToNextRound(5);
-
-    roundTimerInterval.current = setInterval(() => {
-      setTimeToNextRound((prev) => {
-        if (prev <= 1) {
-          clearInterval(roundTimerInterval.current!);
-          startGame();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  }, []);
-
   const startGame = useCallback(() => {
     setGamePhase('PLAYING');
     if (hasPlacedBet) {
@@ -63,7 +44,7 @@ export function AviatorGame() {
         const newMultiplier = prevMultiplier + increment;
 
         if (newMultiplier >= crashPoint.current) {
-          clearInterval(gameInterval.current!);
+          if(gameInterval.current) clearInterval(gameInterval.current);
           setGamePhase('CRASHED');
           setCanCashOut(false);
           // Wait 3 seconds then start a new round
@@ -73,7 +54,26 @@ export function AviatorGame() {
         return newMultiplier;
       });
     }, 50);
-  }, [hasPlacedBet, bet, addTransaction, startNewRound]);
+  }, [hasPlacedBet, bet, addTransaction]);
+
+  const startNewRound = useCallback(() => {
+    setGamePhase('BETTING');
+    setHasPlacedBet(false);
+    setCanCashOut(false);
+    setMultiplier(1.0);
+    setTimeToNextRound(5);
+
+    roundTimerInterval.current = setInterval(() => {
+      setTimeToNextRound((prev) => {
+        if (prev <= 1) {
+          if(roundTimerInterval.current) clearInterval(roundTimerInterval.current);
+          startGame();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }, [startGame]);
 
 
   const placeBet = () => {
@@ -127,7 +127,7 @@ export function AviatorGame() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [gamePhase, canCashOut, cashOut, placeBet]);
+  }, [gamePhase, canCashOut, cashOut]);
 
   const getButtonState = () => {
     if (gamePhase === 'BETTING') {
