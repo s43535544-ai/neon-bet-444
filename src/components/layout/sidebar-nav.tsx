@@ -1,3 +1,4 @@
+
 'use client';
 import { Rocket, Gamepad2, User } from 'lucide-react';
 import {
@@ -23,7 +24,7 @@ export function SidebarNav() {
     <Sidebar
       variant="sidebar"
       collapsible="icon"
-      className="border-r"
+      className="hidden border-r md:flex"
     >
       <SidebarContent className="p-2">
         <SidebarMenu>
