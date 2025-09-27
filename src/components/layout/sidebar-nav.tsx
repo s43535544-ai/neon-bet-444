@@ -24,7 +24,7 @@ export function SidebarNav() {
     <Sidebar
       variant="sidebar"
       collapsible="icon"
-      className="hidden border-r md:flex"
+      className="border-r"
     >
       <SidebarContent className="p-2">
         <SidebarMenu>
