@@ -29,33 +29,6 @@ export function AviatorGame() {
   const roundTimerInterval = useRef<NodeJS.Timeout | null>(null);
   const crashPoint = useRef(1.0);
 
-  const startGame = useCallback(() => {
-    setGamePhase('PLAYING');
-    if (hasPlacedBet) {
-      setCanCashOut(true);
-      // Deduct bet amount only when the game starts and a bet was placed
-      addTransaction({ game: 'Aviator', type: 'Loss', amount: bet });
-    }
-    crashPoint.current = Math.random() * 10 + 1.2; // Crash between 1.2x and 11.2x
-    
-    gameInterval.current = setInterval(() => {
-      setMultiplier((prevMultiplier) => {
-        const increment = 0.01 + (prevMultiplier / 500); // Exponential growth
-        const newMultiplier = prevMultiplier + increment;
-
-        if (newMultiplier >= crashPoint.current) {
-          if(gameInterval.current) clearInterval(gameInterval.current);
-          setGamePhase('CRASHED');
-          setCanCashOut(false);
-          // Wait 3 seconds then start a new round
-          setTimeout(startNewRound, 3000);
-          return crashPoint.current;
-        }
-        return newMultiplier;
-      });
-    }, 50);
-  }, [hasPlacedBet, bet, addTransaction]);
-
   const startNewRound = useCallback(() => {
     setGamePhase('BETTING');
     setHasPlacedBet(false);
@@ -67,13 +40,40 @@ export function AviatorGame() {
       setTimeToNextRound((prev) => {
         if (prev <= 1) {
           if(roundTimerInterval.current) clearInterval(roundTimerInterval.current);
-          startGame();
+          // The startGame function will be called here, but it needs to be triggered from a stable context.
+          // We can use a useEffect to listen for the gamePhase change to 'PLAYING'
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
-  }, [startGame]);
+  }, []);
+
+  const startGame = useCallback(() => {
+    if(roundTimerInterval.current) clearInterval(roundTimerInterval.current);
+    setGamePhase('PLAYING');
+    if (hasPlacedBet) {
+      setCanCashOut(true);
+      addTransaction({ game: 'Aviator', type: 'Loss', amount: bet });
+    }
+    crashPoint.current = Math.random() * 10 + 1.2;
+    
+    gameInterval.current = setInterval(() => {
+      setMultiplier((prevMultiplier) => {
+        const increment = 0.01 + (prevMultiplier / 500);
+        const newMultiplier = prevMultiplier + increment;
+
+        if (newMultiplier >= crashPoint.current) {
+          if(gameInterval.current) clearInterval(gameInterval.current);
+          setGamePhase('CRASHED');
+          setCanCashOut(false);
+          setTimeout(startNewRound, 3000);
+          return crashPoint.current;
+        }
+        return newMultiplier;
+      });
+    }, 50);
+  }, [hasPlacedBet, bet, addTransaction, startNewRound]);
 
 
   const placeBet = () => {
@@ -92,7 +92,6 @@ export function AviatorGame() {
   const cashOut = useCallback(() => {
     if (!canCashOut) return;
     
-    // Add winnings back. The initial bet was already deducted.
     addTransaction({
       game: 'Aviator',
       type: 'Win',
@@ -100,6 +99,13 @@ export function AviatorGame() {
     });
     setCanCashOut(false);
   }, [bet, multiplier, addTransaction, canCashOut]);
+  
+  // Effect to start game when timer finishes
+  useEffect(() => {
+    if (timeToNextRound === 0 && gamePhase === 'BETTING') {
+        startGame();
+    }
+  }, [timeToNextRound, gamePhase, startGame]);
   
   // Start the first round on mount
   useEffect(() => {
