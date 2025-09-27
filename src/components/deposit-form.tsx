@@ -33,7 +33,7 @@ import { useAuth } from '@/contexts/auth-context';
 const depositSchema = z.object({
   amount: z.coerce
     .number()
-    .min(1, 'Deposit amount must be at least 1.')
+    .min(100, 'Minimum deposit amount is 100.')
     .max(100000, 'You cannot deposit more than 100,000 at a time.'),
 });
 
