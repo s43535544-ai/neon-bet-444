@@ -29,6 +29,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { sendDepositConfirmationEmail } from '@/ai/flows/send-deposit-confirmation-email';
 import { useAuth } from '@/contexts/auth-context';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import Image from 'next/image';
 
 const depositSchema = z.object({
   amount: z.coerce
@@ -116,20 +118,10 @@ export function DepositForm() {
         <CardHeader className="p-0 mb-6">
           <CardTitle className='text-2xl font-bold text-center font-headline'>Add Funds</CardTitle>
           <CardDescription className='text-center'>
-              Enter an amount and pay via UPI.
+              Choose a payment method and enter an amount.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0 space-y-4">
-          <div className="rounded-lg bg-secondary p-4 flex items-center justify-between gap-4">
-            <div className='flex flex-col'>
-              <span className='text-sm text-muted-foreground'>Pay to this UPI ID:</span>
-              <span className="text-lg font-mono text-primary">{UPI_ID}</span>
-            </div>
-            <Button variant="ghost" size="icon" onClick={copyToClipboard}>
-              <Copy className="h-5 w-5" />
-            </Button>
-          </div>
-
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
               <FormField
@@ -148,9 +140,41 @@ export function DepositForm() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Processing...' : 'Pay via UPI'}
-              </Button>
+              <Tabs defaultValue="upi" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="upi">Pay via UPI ID</TabsTrigger>
+                  <TabsTrigger value="qr">Pay with QR Code</TabsTrigger>
+                </TabsList>
+                <TabsContent value="upi">
+                  <div className="rounded-lg bg-secondary p-4 flex items-center justify-between gap-4 mt-4">
+                    <div className='flex flex-col'>
+                      <span className='text-sm text-muted-foreground'>Pay to this UPI ID:</span>
+                      <span className="text-lg font-mono text-primary">{UPI_ID}</span>
+                    </div>
+                    <Button variant="ghost" size="icon" onClick={copyToClipboard}>
+                      <Copy className="h-5 w-5" />
+                    </Button>
+                  </div>
+                  <Button type="submit" className="w-full mt-4" disabled={form.formState.isSubmitting}>
+                    {form.formState.isSubmitting ? 'Processing...' : 'Pay via UPI'}
+                  </Button>
+                </TabsContent>
+                <TabsContent value="qr">
+                   <div className="rounded-lg bg-white p-4 flex flex-col items-center justify-center gap-4 mt-4">
+                      <Image 
+                        src="/phonepe-qr.jpg" 
+                        alt="PhonePe QR Code for payment" 
+                        width={250} 
+                        height={250}
+                        className="rounded-md"
+                      />
+                      <p className='text-sm text-center text-black'>Scan this QR with any UPI app.</p>
+                      <Button onClick={() => setShowConfirmation(true)} className="w-full">
+                          I have paid
+                      </Button>
+                    </div>
+                </TabsContent>
+              </Tabs>
             </form>
           </Form>
         </CardContent>
@@ -160,7 +184,7 @@ export function DepositForm() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Your Deposit</AlertDialogTitle>
             <AlertDialogDescription>
-              Have you completed the payment of ₹{depositAmount.toLocaleString()} via your UPI app? Please confirm to submit your deposit for review.
+              Have you completed the payment of ₹{form.getValues('amount').toLocaleString()}? Please confirm to submit your deposit for review.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
