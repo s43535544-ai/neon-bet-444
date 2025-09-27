@@ -18,30 +18,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export function Header() {
-  const { balance, claimDailyBonus, isBonusAvailable } = useWallet();
+  const { balance } = useWallet();
   const { user, logout } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
-
-  const handleBonusClaim = () => {
-    const success = claimDailyBonus();
-    if (success) {
-      toast({
-        title: 'Daily Bonus Claimed!',
-        description: "You've received 1,000 coins.",
-        variant: 'default',
-      });
-    } else {
-      toast({
-        title: 'Bonus Not Available',
-        description: 'You can claim your daily bonus once every 24 hours.',
-        variant: 'destructive',
-      });
-    }
-  };
 
   const handleLogout = () => {
     logout();
@@ -63,14 +47,11 @@ export function Header() {
           <Coins className="h-4 w-4 text-primary" />
           <span>{Math.floor(balance).toLocaleString()}</span>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={handleBonusClaim}
-          disabled={!isBonusAvailable}
-        >
-          <Gift className="mr-2 h-4 w-4" />
-          Daily Bonus
+        <Button size="sm" variant="outline" asChild>
+          <Link href="/dashboard/wallet">
+            <Coins className="mr-2 h-4 w-4" />
+            Deposit
+          </Link>
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
