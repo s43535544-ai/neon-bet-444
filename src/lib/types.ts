@@ -15,3 +15,12 @@ export type LeaderboardEntry = {
 };
 
 export type RiskLevel = 'low' | 'medium' | 'high';
+
+export interface User {
+  id: string;
+  username: string;
+  email: string;
+  password?: string; // Should not be stored in client-side state
+  balance: number;
+  transactions: Transaction[];
+}

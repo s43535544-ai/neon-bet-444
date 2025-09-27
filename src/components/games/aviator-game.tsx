@@ -40,8 +40,6 @@ export function AviatorGame() {
       setTimeToNextRound((prev) => {
         if (prev <= 1) {
           if(roundTimerInterval.current) clearInterval(roundTimerInterval.current);
-          // The startGame function will be called here, but it needs to be triggered from a stable context.
-          // We can use a useEffect to listen for the gamePhase change to 'PLAYING'
           return 0;
         }
         return prev - 1;
@@ -123,7 +121,7 @@ export function AviatorGame() {
         event.preventDefault();
         if (canCashOut) {
           cashOut();
-        } else if (gamePhase === 'BETTING') {
+        } else if (gamePhase === 'BETTING' && !hasPlacedBet) {
           placeBet();
         }
       }
@@ -133,7 +131,7 @@ export function AviatorGame() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [gamePhase, canCashOut, cashOut]);
+  }, [gamePhase, canCashOut, cashOut, hasPlacedBet]);
 
   const getButtonState = () => {
     if (gamePhase === 'BETTING') {
